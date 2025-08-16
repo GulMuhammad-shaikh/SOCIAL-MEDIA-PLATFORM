@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .platform-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .platform-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .metric-card {
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <i class="fas fa-chart-line text-2xl text-indigo-600 dark:text-indigo-400"></i>
+                    <h1 class="text-xl font-bold text-gray-900 dark:text-white">Social Analytics Pro</h1>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Date Range Selector -->
+                    <select id="dateRange" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500">
+                        <option value="7">Last 7 Days</option>
+                        <option value="30" selected>Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+                        <option value="365">Last Year</option>
+                    </select>
+                    
+                    <!-- Dark Mode Toggle -->
+                    <button id="darkModeToggle" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:inline"></i>
+                    </button>
+                    
+                    <!-- Export Button -->
+                    <button onclick="exportData()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center space-x-2">
+                        <i class="fas fa-download"></i>
+                        <span>Export</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Overview Metrics -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="metric-card bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
+                        <i class="fas fa-users text-blue-600 dark:text-blue-400 text-xl"></i>
+                    </div>
+                    <span class="text-sm text-green-600 dark:text-green-400 font-medium">+12.5%</span>
+                </div>
+                <h3 class="text-gray-600 dark:text-gray-400 text-sm font-medium">Total Followers</h3>
+                <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">2.4M</p>
+            </div>
+            
+            <div class="metric-card bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in" style="animation-delay: 0.1s">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="p-3 bg-green-100 dark:bg-green-900 rounded-lg">
+                        <i class="fas fa-heart text-green-600 dark:text-green-400 text-xl"></i>
+                    </div>
+                    <span class="text-sm text-green-600 dark:text-green-400 font-medium">+8.3%</span>
+                </div>
+                <h3 class="text-gray-600 dark:text-gray-400 text-sm font-medium">Total Engagement</h3>
+                <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">847K</p>
+            </div>
+            
+            <div class="metric-card bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in" style="animation-delay: 0.2s">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="p-3 bg-purple-100 dark:bg-purple-900 rounded-lg">
+                        <i class="fas fa-eye text-purple-600 dark:text-purple-400 text-xl"></i>
+                    </div>
+                    <span class="text-sm text-green-600 dark:text-green-400 font-medium">+15.7%</span>
+                </div>
+                <h3 class="text-gray-600 dark:text-gray-400 text-sm font-medium">Total Impressions</h3>
+                <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">45.2M</p>
+            </div>
+            
+            <div class="metric-card bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in" style="animation-delay: 0.3s">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="p-3 bg-orange-100 dark:bg-orange-900 rounded-lg">
+                        <i class="fas fa-share text-orange-600 dark:text-orange-400 text-xl"></i>
+                    </div>
+                    <span class="text-sm text-red-600 dark:text-red-400 font-medium">-2.1%</span>
+                </div>
+                <h3 class="text-gray-600 dark:text-gray-400 text-sm font-medium">Share Rate</h3>
+                <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">3.2%</p>
+            </div>
+        </div>
+
+        <!-- Platform Performance -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8 fade-in">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Platform Performance</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="platform-card bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-4 text-white" onclick="showPlatformDetails('facebook')">
+                    <i class="fab fa-facebook text-3xl mb-2"></i>
+                    <p class="text-sm opacity-90">Facebook</p>
+                    <p class="text-2xl font-bold">845K</p>
+                    <p class="text-xs opacity-75">Followers</p>
+                </div>
+                
+                <div class="platform-card bg-gradient-to-br from-pink-500 to-purple-600 rounded-lg p-4 text-white" onclick="showPlatformDetails('instagram')">
+                    <i class="fab fa-instagram text-3xl mb-2"></i>
+                    <p class="text-sm opacity-90">Instagram</p>
+                    <p class="text-2xl font-bold">623K</p>
+                    <p class="text-xs opacity-75">Followers</p>
+                </div>
+                
+                <div class="platform-card bg-gradient-to-br from-sky-400 to-sky-600 rounded-lg p-4 text-white" onclick="showPlatformDetails('twitter')">
+                    <i class="fab fa-twitter text-3xl mb-2"></i>
+                    <p class="text-sm opacity-90">Twitter</p>
+                    <p class="text-2xl font-bold">412K</p>
+                    <p class="text-xs opacity-75">Followers</p>
+                </div>
+                
+                <div class="platform-card bg-gradient-to-br from-blue-700 to-blue-900 rounded-lg p-4 text-white" onclick="showPlatformDetails('linkedin')">
+                    <i class="fab fa-linkedin text-3xl mb-2"></i>
+                    <p class="text-sm opacity-90">LinkedIn</p>
+                    <p class="text-2xl font-bold">298K</p>
+                    <p class="text-xs opacity-75">Followers</p>
+                </div>
+                
+                <div class="platform-card bg-gradient-to-br from-red-500 to-red-600 rounded-lg p-4 text-white" onclick="showPlatformDetails('youtube')">
+                    <i class="fab fa-youtube text-3xl mb-2"></i>
+                    <p class="text-sm opacity-90">YouTube</p>
+                    <p class="text-2xl font-bold">156K</p>
+                    <p class="text-xs opacity-75">Subscribers</p>
+                </div>
+                
+                <div class="platform-card bg-gradient-to-br from-black to-gray-800 rounded-lg p-4 text-white" onclick="showPlatformDetails('tiktok')">
+                    <i class="fab fa-tiktok text-3xl mb-2"></i>
+                    <p class="text-sm opacity-90">TikTok</p>
+                    <p class="text-2xl font-bold">89K</p>
+                    <p class="text-xs opacity-75">Followers</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Follower Growth Chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Follower Growth Trend</h3>
+                <div class="chart-container">
+                    <canvas id="followerGrowthChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Engagement Rate Chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Engagement Rate by Platform</h3>
+                <div class="chart-container">
+                    <canvas id="engagementChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Performing Posts -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8 fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Top Performing Posts</h3>
+                <select class="px-3 py-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm">
+                    <option>All Platforms</option>
+                    <option>Facebook</option>
+                    <option>Instagram</option>
+                    <option>Twitter</option>
+                    <option>LinkedIn</option>
+                    <option>YouTube</option>
+                    <option>TikTok</option>
+                </select>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="flex items-center space-x-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+                    <img src="https://picsum.photos/seed/post1/80/80.jpg" alt="Post" class="w-20 h-20 rounded-lg object-cover">
+                    <div class="flex-1">
+                        <h4 class="font-medium text-gray-900 dark:text-white">Summer Campaign Launch 🌞</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Instagram • 2 hours ago</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-semibold text-gray-900 dark:text-white">45.2K</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Engagements</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+                    <img src="https://picsum.photos/seed/post2/80/80.jpg" alt="Post" class="w-20 h-20 rounded-lg object-cover">
+                    <div class="flex-1">
+                        <h4 class="font-medium text-gray-900 dark:text-white">Behind the Scenes: Office Tour</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">YouTube • 5 hours ago</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-semibold text-gray-900 dark:text-white">38.7K</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Engagements</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+                    <img src="https://picsum.photos/seed/post3/80/80.jpg" alt="Post" class="w-20 h-20 rounded-lg object-cover">
+                    <div class="flex-1">
+                        <h4 class="font-medium text-gray-900 dark:text-white">Weekly Industry Insights</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">LinkedIn • 1 day ago</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-semibold text-gray-900 dark:text-white">32.1K</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Engagements</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audience Demographics -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Age Distribution -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Age Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="ageDistributionChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Gender Distribution -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Gender Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="genderDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Platform Details Modal -->
+    <div id="platformModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 id="modalTitle" class="text-2xl font-bold text-gray-900 dark:text-white"></h2>
+                    <button onclick="closePlatformModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div id="modalContent" class="space-y-4">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode toggle
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const html = document.documentElement;
+        
+        darkModeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            localStorage.setItem('darkMode', html.classList.contains('dark'));
+        });
+        
+        // Check for saved dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            html.classList.add('dark');
+        }
+
+        // Chart configurations
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: document.documentElement.classList.contains('dark') ? '#fff' : '#374151'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    ticks: {
+                        color: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#6B7280'
+                    },
+                    grid: {
+                        color: document.documentElement.classList.contains('dark') ? '#374151' : '#E5E7EB'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#6B7280'
+                    },
+                    grid: {
+                        color: document.documentElement.classList.contains('dark') ? '#374151' : '#E5E7EB'
+                    }
+                }
+            }
+        };
+
+        // Follower Growth Chart
+        const followerGrowthCtx = document.getElementById('followerGrowthChart').getContext('2d');
+        const followerGrowthChart = new Chart(followerGrowthCtx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Facebook',
+                    data: [842000, 843000, 843500, 844000, 844500, 845000, 845000],
+                    borderColor: '#3B82F6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    tension: 0.4
+                }, {
+                    label: 'Instagram',
+                    data: [620000, 620500, 621000, 621500, 622000, 622500, 623000],
+                    borderColor: '#EC4899',
+                    backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                    tension: 0.4
+                }, {
+                    label: 'Twitter',
+                    data: [410000, 410200, 410500, 410800, 411000, 411200, 412000],
+                    borderColor: '#06B6D4',
+                    backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: chartOptions
+        });
+
+        // Engagement Rate Chart
+        const engagementCtx = document.getElementById('engagementChart').getContext('2d');
+        const engagementChart = new Chart(engagementCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Facebook', 'Instagram', 'Twitter', 'LinkedIn', 'YouTube', 'TikTok'],
+                datasets: [{
+                    label: 'Engagement Rate (%)',
+                    data: [4.2, 6.8, 3.5, 2.1, 5.4, 8.9],
+                    backgroundColor: [
+                        '#3B82F6',
+                        '#EC4899',
+                        '#06B6D4',
+                        '#1E40AF',
+                        '#EF4444',
+                        '#000000'
+                    ]
+                }]
+            },
+            options: chartOptions
+        });
+
+        // Age Distribution Chart
+        const ageCtx = document.getElementById('ageDistributionChart').getContext('2d');
+        const ageChart = new Chart(ageCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['13-17', '18-24', '25-34', '35-44', '45-54', '55+'],
+                datasets: [{
+                    data: [8, 25, 35, 20, 8, 4],
+                    backgroundColor: [
+                        '#F59E0B',
+                        '#10B981',
+                        '#3B82F6',
+                        '#8B5CF6',
+                        '#EC4899',
+                        '#6B7280'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: document.documentElement.classList.contains('dark') ? '#fff' : '#374151',
+                            padding: 15
+                        }
+                    }
+                }
+            }
+        });
+
+        // Gender Distribution Chart
+        const genderCtx = document.getElementById('genderDistributionChart').getContext('2d');
+        const genderChart = new Chart(genderCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Female', 'Male', 'Other'],
+                datasets: [{
+                    data: [58, 40, 2],
+                    backgroundColor: [
+                        '#EC4899',
+                        '#3B82F6',
+                        '#10B981'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: document.documentElement.classList.contains('dark') ? '#fff' : '#374151',
+                            padding: 15
+                        }
+                    }
+                }
+            }
+        });
+
+        // Platform details modal
+        function showPlatformDetails(platform) {
+            const modal = document.getElementById('platformModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+            
+            const platformData = {
+                facebook: {
+                    name: 'Facebook',
+                    icon: 'fab fa-facebook',
+                    color: 'blue',
+                    followers: '845K',
+                    engagement: '4.2%',
+                    reach: '2.3M',
+                    posts: 156
+                },
+                instagram: {
+                    name: 'Instagram',
+                    icon: 'fab fa-instagram',
+                    color: 'pink',
+                    followers: '623K',
+                    engagement: '6.8%',
+                    reach: '1.8M',
+                    posts: 234
+                },
+                twitter: {
+                    name: 'Twitter',
+                    icon: 'fab fa-twitter',
+                    color: 'sky',
+                    followers: '412K',
+                    engagement: '3.5%',
+                    reach: '1.2M',
+                    posts: 567
+                },
+                linkedin: {
+                    name: 'LinkedIn',
+                    icon: 'fab fa-linkedin',
+                    color: 'blue',
+                    followers: '298K',
+                    engagement: '2.1%',
+                    reach: '890K',
+                    posts: 89
+                },
+                youtube: {
+                    name: 'YouTube',
+                    icon: 'fab fa-youtube',
+                    color: 'red',
+                    followers: '156K',
+                    engagement: '5.4%',
+                    reach: '2.1M',
+                    posts: 45
+                },
+                tiktok: {
+                    name: 'TikTok',
+                    icon: 'fab fa-tiktok',
+                    color: 'black',
+                    followers: '89K',
+                    engagement: '8.9%',
+                    reach: '3.4M',
+                    posts: 123
+                }
+            };
+            
+            const data = platformData[platform];
+            modalTitle.innerHTML = `<i class="${data.icon} text-2xl mr-2"></i>${data.name} Analytics`;
+            
+            modalContent.innerHTML = `
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Total Followers</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">${data.followers}</p>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Engagement Rate</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">${data.engagement}</p>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Total Reach</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">${data.reach}</p>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Posts This Month</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">${data.posts}</p>
+                    </div>
+                </div>
+                
+                <div class="mt-6">
+                    <h4 class="font-semibold text-gray-900 dark:text-white mb-3">Recent Performance</h4>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Last 7 Days Growth</span>
+                            <span class="text-sm font-medium text-green-600 dark:text-green-400">+${(Math.random() * 5 + 2).toFixed(1)}%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Average Engagement</span>
+                            <span class="text-sm font-medium text-gray-900 dark:text-white">${data.engagement}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Best Performing Time</span>
+                            <span class="text-sm font-medium text-gray-900 dark:text-white">2:00 PM - 4:00 PM</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closePlatformModal() {
+            document.getElementById('platformModal').classList.add('hidden');
+        }
+
+        // Export data function
+        function exportData() {
+            // Simulate export functionality
+            const data = {
+                date: new Date().toISOString(),
+                metrics: {
+                    totalFollowers: '2.4M',
+                    totalEngagement: '847K',
+                    totalImpressions: '45.2M',
+                    shareRate: '3.2%'
+                },
+                platforms: {
+                    facebook: '845K',
+                    instagram: '623K',
+                    twitter: '412K',
+                    linkedin: '298K',
+                    youtube: '156K',
+                    tiktok: '89K'
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `social-analytics-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            // Show success message
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 fade-in';
+            toast.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Data exported successfully!';
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Update charts when dark mode changes
+        const observer = new MutationObserver(() => {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#fff' : '#374151';
+            const gridColor = isDark ? '#374151' : '#E5E7EB';
+            const tickColor = isDark ? '#9CA3AF' : '#6B7280';
+            
+            [followerGrowthChart, engagementChart].forEach(chart => {
+                chart.options.plugins.legend.labels.color = textColor;
+                chart.options.scales.y.ticks.color = tickColor;
+                chart.options.scales.y.grid.color = gridColor;
+                chart.options.scales.x.ticks.color = tickColor;
+                chart.options.scales.x.grid.color = gridColor;
+                chart.update();
+            });
+            
+            [ageChart, genderChart].forEach(chart => {
+                chart.options.plugins.legend.labels.color = textColor;
+                chart.update();
+            });
+        });
+        
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            // Update follower counts with small random changes
+            const metricCards = document.querySelectorAll('.metric-card p.text-2xl');
+            metricCards.forEach(card => {
+                const currentValue = parseFloat(card.textContent.replace(/[^0-9.]/g, ''));
+                const change = (Math.random() - 0.5) * 0.01; // Small random change
+                const newValue = currentValue * (1 + change);
+                
+                if (card.textContent.includes('M')) {
+                    card.textContent = newValue.toFixed(1) + 'M';
+                } else if (card.textContent.includes('K')) {
+                    card.textContent = Math.round(newValue) + 'K';
+                } else {
+                    card.textContent = newValue.toFixed(1) + '%';
+                }
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
